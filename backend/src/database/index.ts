@@ -1,4 +1,4 @@
-import type { OrderRecord } from "../models/order";
+import type { OrderRecord } from "../types/order";
 
 interface Database {
   orders: OrderRecord[];

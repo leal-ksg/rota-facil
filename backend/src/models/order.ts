@@ -1,7 +1,14 @@
 import type { OrderSubscriber } from "../observers/order-status-observer";
+import { createState } from "../states/order-state";
 import type { DeliveryTaxStrategy } from "../strategies/delivery-tax-strategy";
-import { OrderStatus, type DeliveryMethod, type OrderInput, type OrderRecord, type OrderState, type OrderStatusChangedEvent } from "../types/order";
-import { randomUUID } from "node:crypto";
+import {
+  OrderStatus,
+  type DeliveryMethod,
+  type OrderInput,
+  type OrderRecord,
+  type OrderState,
+  type OrderEvent,
+} from "../types/order";
 
 export class Order {
   private readonly id: string;
@@ -16,8 +23,11 @@ export class Order {
   private currentState: OrderState;
   private static subscribers: Set<OrderSubscriber> = new Set();
 
-  constructor(input: OrderInput, deliveryTaxStrategy: DeliveryTaxStrategy) {
-    this.id = randomUUID();
+  constructor(
+    input: OrderInput & { status?: OrderStatus },
+    deliveryTaxStrategy: DeliveryTaxStrategy,
+  ) {
+    this.id = input.id;
     this.customer = input.customer;
     this.originAddress = input.originAddress;
     this.destinationAddress = input.destinationAddress;
@@ -26,7 +36,7 @@ export class Order {
     this.deliveryMethod = input.deliveryMethod;
     this.deliveryTaxStrategy = deliveryTaxStrategy;
     this.deliveryTax = this.deliveryTaxStrategy.calculate();
-    this.currentState = {} as OrderState;
+    this.currentState = createState(input.status ?? OrderStatus.PENDING);
   }
 
   updateDeliveryTaxStrategy(strategy: DeliveryTaxStrategy): void {
@@ -44,15 +54,16 @@ export class Order {
       totalAmount: this.totalAmount,
       deliveryMethod: this.deliveryMethod,
       deliveryTax: this.deliveryTax,
-      status: this.status,
+      status: this.currentState.status,
     };
   }
 
-  changeStatus(newStatus: OrderStatus): void {
-    if (newStatus !== this.currentState.status) {
-      // const previousStatus = this.status;
-      // this.status = newStatus;
-      this.notifyStatusChanged(previousStatus, newStatus);
+  changeState(newState: OrderState) {
+    const previousStatus = this.currentState.status;
+
+    if (newState.status !== previousStatus) {
+      this.currentState = newState;
+      this.notifyStatusChanged(previousStatus, newState.status);
     }
   }
 
@@ -60,10 +71,23 @@ export class Order {
     previousStatus: OrderStatus,
     newStatus: OrderStatus,
   ): void {
-    const event: OrderStatusChangedEvent = {
+    const event: OrderEvent = {
+      type: "STATUS_CHANGED",
       orderId: this.id,
       previousStatus,
       newStatus,
+    };
+
+    for (const subscriber of Order.subscribers) {
+      subscriber.update(event);
+    }
+  }
+
+  notifyCreated(): void {
+    const event: OrderEvent = {
+      type: "CREATED",
+      orderId: this.id,
+      status: this.currentState.status,
     };
 
     for (const subscriber of Order.subscribers) {
@@ -78,5 +102,16 @@ export class Order {
   static removeSubscriber(subscriber: OrderSubscriber): void {
     Order.subscribers.delete(subscriber);
   }
-}
 
+  dispatch() {
+    this.currentState.dispatch(this);
+  }
+
+  deliver() {
+    this.currentState.deliver(this);
+  }
+
+  cancel() {
+    this.currentState.cancel(this);
+  }
+}

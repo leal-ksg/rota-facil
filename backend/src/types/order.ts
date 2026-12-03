@@ -1,9 +1,9 @@
 import type { Order } from "../models/order";
 
 export enum DeliveryMethod {
-  STANDARD,
-  EXPRESS,
-  PICKUP,
+  STANDARD = "STANDARD",
+  EXPRESS = "EXPRESS",
+  PICKUP = "PICKUP",
 }
 
 export enum OrderStatus {
@@ -14,13 +14,14 @@ export enum OrderStatus {
 }
 
 export interface OrderState {
-  status: OrderStatus,
-  dispatch(order: Order): void,
-  deliver(order: Order): void,
-  cancel(order: Order): void,
+  status: OrderStatus;
+  dispatch(order: Order): void;
+  deliver(order: Order): void;
+  cancel(order: Order): void;
 }
 
 export interface OrderInput {
+  id: string;
   customer: string;
   originAddress: string;
   destinationAddress: string;
@@ -41,8 +42,15 @@ export interface OrderRecord {
   status: OrderStatus;
 }
 
-export interface OrderStatusChangedEvent {
-  orderId: string;
-  previousStatus: OrderStatus;
-  newStatus: OrderStatus;
-}
+export type OrderEvent =
+  | {
+      type: "CREATED";
+      orderId: string;
+      status: OrderStatus;
+    }
+  | {
+      type: "STATUS_CHANGED";
+      orderId: string;
+      previousStatus: OrderStatus;
+      newStatus: OrderStatus;
+    };
