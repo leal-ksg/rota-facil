@@ -1,17 +1,29 @@
-import { use, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { Order } from "../../types";
+import { api } from "../../core/api";
+import "./styles.css";
 
-export default function OrdersList() {
+interface OrdersListProps {
+  onSelectOrder: (order: Order) => void;
+}
+
+const STATUS_LABEL: Record<string, string> = {
+  PENDING: "Pendente",
+  IN_TRANSIT: "Em rota",
+  DELIVERED: "Entregue",
+  CANCELED: "Cancelada",
+};
+
+export default function OrdersList({ onSelectOrder }: OrdersListProps) {
   const [orders, setOrders] = useState<Order[]>([]);
 
   useEffect(() => {
     async function fetchOrders() {
       try {
-        const response = await fetch(`${import.meta.env.VITE_API_URL}/orders`);
-        const data = await response.json();
-        setOrders(data);
+        const response = await api.get("/orders");
+        setOrders(response.data);
       } catch (error) {
-        console.error("Error fetching orders:", error);
+        console.error("Erro ao buscar as encomendas:", error);
       }
     }
 
@@ -19,20 +31,39 @@ export default function OrdersList() {
   }, []);
 
   return (
-    <div>
+    <section className="orders-container">
       {orders.length > 0 ? (
-        <ul>
+        <ul className="orders-grid">
           {orders.map((order) => (
-            <li key={order.id}>
-              <strong>Customer:</strong> {order.customer} <br />
-              <strong>Product:</strong> {order.product} <br />
-              <strong>Quantity:</strong> {order.quantity} <br />
+            <li
+              key={order.id}
+              className="order-card"
+              onClick={() => onSelectOrder(order)}
+              style={{ cursor: "pointer" }}
+            >
+              <div className="order-card-header">
+                <span className="order-id" title={order.id}>
+                  #{order.id.slice(0, 8)}
+                </span>
+                <span
+                  className={`status-badge status-${order.status.toLowerCase()}`}
+                >
+                  {STATUS_LABEL[order.status] ?? order.status}
+                </span>
+              </div>
+
+              <div className="order-card-body">
+                <p className="order-customer">{order.customer}</p>
+                {order.destinationAddress && (
+                  <p className="order-address">{order.destinationAddress}</p>
+                )}
+              </div>
             </li>
           ))}
         </ul>
       ) : (
-        <p>No orders found.</p>
+        <p className="orders-empty">Nenhuma encomenda cadastrada.</p>
       )}
-    </div>
+    </section>
   );
 }

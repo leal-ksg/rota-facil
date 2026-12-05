@@ -104,6 +104,38 @@
   }
 }
 
+.app-container {
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 50px;
+
+  h1 {
+    font-size: 40px;
+  }
+}
+
+.header {
+  align-self: flex-start;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.button-new {
+  padding: 4px 15px;
+  font-size: 1rem;
+  border-radius: 10px;
+  border: solid 1px transparent;
+  background-color: #646cff;
+  cursor: pointer;
+  &:hover {
+    background-color: #5b63f8;
+  }
+}
+
 #next-steps ul {
   list-style: none;
   padding: 0;
@@ -167,7 +199,7 @@
 
   &::before,
   &::after {
-    content: '';
+    content: "";
     position: absolute;
     top: -4.5px;
     border: 5px solid transparent;

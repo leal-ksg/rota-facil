@@ -1,0 +1,53 @@
+.order-viewer-container {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 1rem;
+  box-sizing: border-box;
+  border: dashed 1px #444444;
+  border-radius: 10px;
+}
+
+.status-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.status-actions .submit-button {
+  flex: 1;
+  margin-top: 0;
+}
+
+.btn-deliver {
+  background-color: #16a34a;
+}
+
+.btn-deliver:hover {
+  background-color: #15803d;
+}
+
+.btn-cancel {
+  background-color: transparent;
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  color: #f87171;
+}
+
+.btn-cancel:hover {
+  background-color: rgba(239, 68, 68, 0.15);
+}
+
+.submit-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.status-error {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #f87171;
+  background-color: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+}
